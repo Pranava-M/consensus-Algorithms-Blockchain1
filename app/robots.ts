@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://example.com/sitemap.xml",
+    sitemap: "https://consensus-algorithms-blockchain.vercel.app/sitemap.xml",
   };
 }

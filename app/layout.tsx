@@ -26,7 +26,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://example.com"),
+  metadataBase: new URL("https://consensus-algorithms-blockchain.vercel.app"),
   title: {
     default: "Consensus Algorithms in Blockchain — A Comparative Explorer",
     template: "%s · Consensus Explorer",

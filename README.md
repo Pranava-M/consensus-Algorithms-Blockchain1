@@ -1,101 +1,70 @@
-# Consensus Explorer (Light / Paper theme)
+# Consensus Explorer — Consensus Algorithms in Blockchain
 
-An Awwwards-quality, interactive rebuild of the "Consensus Algorithms in Blockchain" article —
-built with Next.js 15 (App Router), React 19, TypeScript, Tailwind CSS, Framer Motion,
-GSAP + ScrollTrigger, Lenis, and React Three Fiber — **kept in your original cream/paper
-editorial background and colour palette**, with the full animation system layered on top.
+An interactive, animated guide to how blockchains agree on a single history. It turns a long-form article on
+blockchain consensus into an explorable site: pick an algorithm, compare trade-offs, and see how real networks
+use each approach.
 
-Palette preserved exactly from the original file: background `#f2ede3`, panel `#faf7ef`,
-ink `#1c1a15`, accent (rust) `#a8371f`, and teal `#1f4d3d` — plus the original `Fraunces` serif
-display font, `Inter` body font, and `JetBrains Mono` for data/labels.
+**Live site:** [consensus-algorithms-blockchain.vercel.app](https://consensus-algorithms-blockchain.vercel.app/)
 
-All original article content (9 consensus algorithms, the trilemma, attack vectors, layers/scaling
-techniques, case studies, FAQ, glossary, and references) is preserved in `data/algorithms.ts` and
-`data/content.ts` — the redesign only changes presentation, not the underlying facts.
+## What it covers
+
+- **Nine consensus algorithms** — Proof of Work, Proof of Stake, Delegated PoS, PBFT/BFT, Proof of Authority, Proof of History, Proof of Burn, Proof of Elapsed Time and Proof of Space & Time — each with how it works, strengths, weaknesses and the chains that use it.
+- **Algorithm Explorer** — switch between algorithms and see each one scored on the trilemma — security, decentralisation and scalability.
+- **The blockchain trilemma** and six attack vectors, including 51%, Sybil and eclipse attacks.
+- **Comparison charts** of throughput and block time, scaling layers and techniques, and an algorithm matrix.
+- **Case studies** — The DAO, The Merge, Solana's outages and others — plus an FAQ and glossary.
+
+All content lives in typed data files (`data/algorithms.ts`, `data/content.ts`), separate from the presentation.
+
+## Built with
+
+| Area | Technology |
+| --- | --- |
+| Framework | Next.js 15 (App Router), React 19, TypeScript |
+| Styling | Tailwind CSS |
+| Motion | Framer Motion, GSAP with ScrollTrigger, Lenis smooth scrolling |
+| 3D | React Three Fiber (Three.js) |
+| SEO | Sitemap, robots.txt, dynamic Open Graph image, JSON-LD structured data |
+
+Animations respect the reduced-motion setting, and the particle canvas pauses when it is off-screen.
 
 ## Getting started
 
+Requires Node.js 18.18 or newer.
+
 ```bash
+git clone https://github.com/Pranava-M/consensus-Algorithms-Blockchain1.git
+cd consensus-Algorithms-Blockchain1
 npm install
-npm run dev
+npm run dev          # http://localhost:3000
 ```
 
-Open http://localhost:3000. The dev server needs an internet connection the first time it runs,
-since `next/font` fetches Inter, Space Grotesk, and JetBrains Mono from Google Fonts at build time
-(fonts are then self-hosted/cached by Next.js — no runtime calls to Google after that).
-
-## Production build
+Production build:
 
 ```bash
 npm run build
 npm run start
 ```
 
+The first build needs an internet connection so `next/font` can download the fonts; after that they are
+self-hosted.
+
 ## Project structure
 
-```
-app/                  # App Router entry (layout, page, globals.css)
+```text
+app/                  App Router entry: layout, page, metadata, sitemap, Open Graph image
 components/
-  layout/             # Navbar, Footer, SmoothScroll (Lenis), CustomCursor, ScrollProgress, PageLoader
-  ui/                 # Reusable primitives: GlassCard, MagneticButton, TiltCard, RevealText,
-                      # AnimatedCounter, Marquee, RadarChart, Accordion, SectionHeading
-  sections/           # One component per page section (Hero, Explorer, Compare, Layers, Matrix,
-                      # Testimonials, Pricing, FAQ, Glossary, CTA, TrilemmaBento, TrustedBy, Features)
-  three/              # HeroScene.tsx — the decorative R3F wireframe object in the hero
-data/                 # algorithms.ts + content.ts — every fact from the original article, typed
-lib/                  # cn() className helper
+  layout/             Navbar, footer, smooth scroll, custom cursor, scroll progress, loader
+  ui/                 Reusable pieces: glass and tilt cards, radar chart, accordion, counters
+  sections/           One component per page section
+  three/              The 3D object in the hero
+data/                 algorithms.ts and content.ts — all article content, typed
+lib/                  Shared helpers
 ```
 
-## Section → original-content map
+---
 
-| Requested section   | What it actually contains here                                      |
-| -------------------- | --------------------------------------------------------------------- |
-| Trusted by brands    | Infinite marquee of every real chain covered, tagged by algorithm    |
-| Features             | "What is consensus", generic flow, cryptocurrency variants table      |
-| Interactive bento     | Trilemma pillars + the 6 attack vectors (51%, Sybil, Eclipse, etc.)   |
-| Showcase              | The core interactive Algorithm Explorer (chip-select, 9 algorithms)  |
-| Testimonials          | 4 real-world case studies (The DAO, The Merge, Solana outages, etc.) reframed as field notes, voiced by role rather than a named person |
-| Pricing               | 3 "trade-off tiers" (Max Trust / Balanced Core / Max Throughput) that visualize the same trilemma scores as pricing-style plans |
-| FAQ                   | The actual interview-style Q&A from the original article              |
-| CTA                   | Scrolls back to the Explorer / FAQ                                    |
+### Author
 
-Two extra sections beyond the requested list — **Compare** (TPS/block-time bar charts) and
-**Layers/Matrix/Glossary** — were kept because dropping them would have meant losing real content
-from the source article.
-
-## What changed in this pass (bug fixes + real upgrades)
-
-This wasn't just re-styling — several things were actually broken or under-delivering on the
-original brief, found and fixed:
-
-- **Scroll driver bug (real):** `SmoothScroll` was running Lenis's RAF loop *twice* — once via a
-  manual `requestAnimationFrame`, once via `gsap.ticker` — with the GSAP ticker callback never
-  cleaned up on unmount. In dev (React Strict Mode double-invoke) this stacked duplicate scroll
-  drivers, which is almost certainly why scroll-linked animation felt janky. Fixed to a single
-  `gsap.ticker`-driven loop with proper teardown.
-- **Invisible mouse-glow bug (real):** the cursor's ambient glow used `mix-blend-screen`, which only
-  *lightens* — on a light cream background that washes out to essentially invisible. Switched to
-  `mix-blend-multiply` so it actually reads.
-- **Tilt-card glare bug (real):** `TiltCard`'s glare relied on a Tailwind `group-hover` class from
-  an *ancestor* element that wasn't present in every usage (e.g. the Layers/Scaling cards), so the
-  hover glare silently never fired there. Rewritten to track its own hover state internally.
-- **GSAP + ScrollTrigger was previously decorative only** (just syncing Lenis) — added a genuine
-  `ScrollParallax` component doing real scroll-scrubbed parallax (not CSS-loop) on the hero blobs
-  and 3D object, each at a different depth/speed.
-- **Missing "floating particles" from the brief** — added a lightweight canvas-based `ParticleField`
-  (IntersectionObserver + reduced-motion aware, pauses off-screen for performance).
-- **Cursor upgrade** — added velocity-based squash/stretch so the dot elongates in its direction of
-  travel and snaps back at rest.
-- **SEO** — added `sitemap.ts`, `robots.ts`, a dynamic Open Graph image (`opengraph-image.tsx` via
-  `next/og`), JSON-LD structured data, and a proper favicon — none of this existed before despite
-  being in the brief's requirements.
-
-All of the above was verified with a clean `npm run build` (production build + static prerender of
-every route) before packaging.
-
-
-## Project link
-
-```bash
-https://consensus-algorithms-blockchain.vercel.app/
-```
+**Pranav Machireddy** — B.Tech Computer Science and Engineering, Amrita Vishwa Vidyapeetham  
+[Portfolio](https://pranav-machireddy.netlify.app) · [LinkedIn](https://www.linkedin.com/in/pranav-machireddy-554163311) · [GitHub](https://github.com/Pranava-M)
