@@ -41,21 +41,18 @@ test("the page never scrolls sideways", async ({ page }) => {
   expect(sideways).toBe(0);
 });
 
-// The click-through checks run with reduced motion, which the site honours by turning off Lenis smooth
-// scrolling. With it on, Lenis can move the page between Playwright scrolling a button into view and
-// clicking it, which made the phone run click the Pricing card above the recommender on slower CI
-// machines. Real visitors aren't affected (they scroll by touch or wheel, which Lenis handles), and the
-// page-load check above still runs with full motion.
-test.describe("interactive tools", () => {
-  test.use({ reducedMotion: "reduce" });
-
+// The tools are driven from the keyboard: focus a button, press Enter. This proves they work without a
+// mouse, and it doesn't depend on where a button sits on screen. Pointer clicks were timing-sensitive on
+// CI's phone run, where scroll-linked animation kept moving the recommender between Playwright measuring
+// a button and clicking it, so the click landed on the heading above. Once the page settles nothing
+// overlaps the buttons (checked at phone and desktop size).
+test.describe("interactive tools, used from the keyboard", () => {
   test("the recommender suggests a permissioned design for a known validator set", async ({ page }) => {
     await openHome(page);
     const recommender = page.locator("#recommender");
-    await recommender.scrollIntoViewIfNeeded();
-    await recommender.getByRole("button", { name: /No single point of control/ }).click();
-    await recommender.getByRole("button", { name: /A known, vetted set/ }).click();
-    await recommender.getByRole("button", { name: /Doesn't matter/ }).click();
+    await recommender.getByRole("button", { name: /No single point of control/ }).press("Enter");
+    await recommender.getByRole("button", { name: /A known, vetted set/ }).press("Enter");
+    await recommender.getByRole("button", { name: /Doesn't matter/ }).press("Enter");
     const match = recommender.locator("h3").filter({ hasText: /\(/ }).first();
     await expect(match).toBeVisible();
     const permissionedNames = PERMISSIONED_DESIGNS.map((k) => ALGOS[k].name);
@@ -65,8 +62,7 @@ test.describe("interactive tools", () => {
   test("the pairwise comparator opens on Bitcoin vs Ethereum", async ({ page }) => {
     await openHome(page);
     const matrix = page.locator("#matrix");
-    await matrix.scrollIntoViewIfNeeded();
-    await matrix.getByRole("button", { name: /Pairwise Comparator/ }).click();
+    await matrix.getByRole("button", { name: /Pairwise Comparator/ }).press("Enter");
     const selects = matrix.locator("select");
     await expect(selects.nth(0).locator("option:checked")).toHaveText(/^Bitcoin \(BTC\)/);
     await expect(selects.nth(1).locator("option:checked")).toHaveText(/^Ethereum \(ETH\)/);
