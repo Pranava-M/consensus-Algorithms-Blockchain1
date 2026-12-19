@@ -7,105 +7,16 @@ import GlassCard from "@/components/ui/GlassCard";
 import MagneticButton from "@/components/ui/MagneticButton";
 import SectionBackground from "@/components/ui/SectionBackground";
 import { FadeUp } from "@/components/ui/RevealText";
-import { ALGOS, ORDER } from "@/data/algorithms";
+import { ALGOS } from "@/data/algorithms";
+import { QUESTIONS, computeMatch, initialScores, type MatchScores } from "@/lib/recommend";
 import { ArrowRight, RotateCcw } from "lucide-react";
-
-type Priority = "scalability" | "security" | "decentralization";
-
-const QUESTIONS: {
-  q: string;
-  options: { label: string; sub: string; effect: (scores: Record<string, number>) => void }[];
-}[] = [
-  {
-    q: "What matters most for your use case?",
-    options: [
-      {
-        label: "Raw speed",
-        sub: "consumer-scale apps, lots of transactions",
-        effect: (s) => { s.scalability += 3; },
-      },
-      {
-        label: "Bulletproof security",
-        sub: "settlement, store-of-value, high-value transfers",
-        effect: (s) => { s.security += 3; },
-      },
-      {
-        label: "No single point of control",
-        sub: "censorship-resistance matters most",
-        effect: (s) => { s.decentralization += 3; },
-      },
-    ],
-  },
-  {
-    q: "Who should be allowed to validate?",
-    options: [
-      {
-        label: "Anyone, permissionless",
-        sub: "fully open, adversarial network",
-        effect: (s) => { s.decentralization += 1.5; s.permissioned = 0; },
-      },
-      {
-        label: "A known, vetted set",
-        sub: "consortium, enterprise, or trusted validators",
-        effect: (s) => { s.permissioned = 1; },
-      },
-    ],
-  },
-  {
-    q: "How much energy cost is acceptable?",
-    options: [
-      {
-        label: "As close to zero as possible",
-        sub: "environmental cost is a dealbreaker",
-        effect: (s) => { s.lowEnergy = 1; },
-      },
-      {
-        label: "Doesn't matter, security is what counts",
-        sub: "energy cost is an acceptable trade-off",
-        effect: () => {},
-      },
-    ],
-  },
-];
-
-function computeMatch(scores: Record<string, number>) {
-  let best = ORDER[0];
-  let bestValue = -Infinity;
-
-  for (const key of ORDER) {
-    const a = ALGOS[key];
-    let value =
-      a.scores.scalability * scores.scalability +
-      a.scores.security * scores.security +
-      a.scores.decentralization * scores.decentralization;
-
-    // Permissioned-friendly designs get a boost when the user chose a known validator set.
-    if (scores.permissioned === 1 && ["pbft", "poa", "poet"].includes(key)) value += 12;
-    if (scores.permissioned === 0 && ["pbft", "poa", "poet"].includes(key)) value -= 6;
-
-    // Energy-sensitive users get steered away from PoW specifically.
-    if (scores.lowEnergy === 1 && key === "pow") value -= 14;
-
-    if (value > bestValue) {
-      bestValue = value;
-      best = key;
-    }
-  }
-  return best;
-}
 
 export default function Recommender() {
   const [step, setStep] = useState(0);
-  const [scores, setScores] = useState<Record<string, number>>({
-    scalability: 1,
-    security: 1,
-    decentralization: 1,
-    permissioned: 0,
-    lowEnergy: 0,
-  });
+  const [scores, setScores] = useState<MatchScores>(initialScores);
   const [result, setResult] = useState<string | null>(null);
 
-  function choose(effect: (s: Record<string, number>) => void) {
+  function choose(effect: (s: MatchScores) => void) {
     const next = { ...scores };
     effect(next);
     setScores(next);
@@ -118,7 +29,7 @@ export default function Recommender() {
 
   function reset() {
     setStep(0);
-    setScores({ scalability: 1, security: 1, decentralization: 1, permissioned: 0, lowEnergy: 0 });
+    setScores(initialScores());
     setResult(null);
   }
 

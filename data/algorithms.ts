@@ -292,7 +292,7 @@ export const ALGOS: Record<string, Algo> = {
     ],
     chains: [
       { name: "Slimcoin", ticker: "SLM", why: "One of the first chains to implement PoB directly, layering it on top of PoW for extra long-term security.", layer: "L1", lang: "Script" },
-      { name: "Counterparty (XCP)", ticker: "XCP", why: "Bootstrapped its entire initial coin distribution by having users burn Bitcoin to mint XCP.", layer: "L1 (built atop Bitcoin)", lang: "Counterparty scripting layer" },
+      { name: "Counterparty", ticker: "XCP", why: "Bootstrapped its entire initial coin distribution by having users burn Bitcoin to mint XCP.", layer: "L1 (built atop Bitcoin)", lang: "Counterparty scripting layer" },
     ],
   },
   poet: {

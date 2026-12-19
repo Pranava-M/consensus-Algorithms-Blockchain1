@@ -4,3 +4,8 @@ out
 .env*
 .DS_Store
 *.log
+reports/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo

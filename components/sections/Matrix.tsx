@@ -7,6 +7,13 @@ import GlassCard from "@/components/ui/GlassCard";
 import TiltCard from "@/components/ui/TiltCard";
 import { FadeUp } from "@/components/ui/RevealText";
 import { ALGOS, ORDER, MATRIX_CHAINS, MatrixChainItem } from "@/data/algorithms";
+import {
+  defaultPair,
+  defaultPairIndexes,
+  filterCatalog,
+  heatmapChains as chainsForPreset,
+  type PresetFilter,
+} from "@/lib/matrix";
 import { cn } from "@/lib/utils";
 import {
   Search,
@@ -24,75 +31,29 @@ import {
 } from "lucide-react";
 import SectionBackground from "@/components/ui/SectionBackground";
 
-// Curated benchmark sets for the N×N Heatmap
-const TOP_12_NAMES = [
-  "Bitcoin",
-  "Ethereum",
-  "Cardano",
-  "Solana",
-  "Arbitrum One",
-  "Litecoin",
-  "Polkadot",
-  "EOS",
-  "BNB Smart Chain",
-  "XRP Ledger",
-  "Chia",
-  "Lightning Network",
-];
-
-const L1_NAMES = [
-  "Bitcoin",
-  "Ethereum",
-  "Cardano",
-  "Solana",
-  "Polkadot",
-  "Avalanche",
-  "EOS",
-  "Tron",
-  "BNB Smart Chain",
-  "VeChain",
-  "XRP Ledger",
-  "Chia",
-];
-
 type MatrixViewMode = "heatmap" | "comparator" | "catalog";
-type PresetFilter = "top12" | "l1" | "all";
 
 export default function Matrix() {
   const [viewMode, setViewMode] = useState<MatrixViewMode>("heatmap");
   const [preset, setPreset] = useState<PresetFilter>("top12");
 
   // Heatmap chains
-  const heatmapChains = useMemo(() => {
-    if (preset === "top12") {
-      return MATRIX_CHAINS.filter((c) => TOP_12_NAMES.includes(c.name));
-    }
-    if (preset === "l1") {
-      return MATRIX_CHAINS.filter((c) => L1_NAMES.includes(c.name));
-    }
-    return MATRIX_CHAINS;
-  }, [preset]);
+  const heatmapChains = useMemo(() => chainsForPreset(preset), [preset]);
 
   // Selected cell for interactive analysis modal/panel
   const [selectedPair, setSelectedPair] = useState<[MatrixChainItem, MatrixChainItem]>(
-    () => [MATRIX_CHAINS[0], MATRIX_CHAINS[4]] // Default: Bitcoin vs Ethereum
+    defaultPair // Bitcoin vs Ethereum, looked up by name
   );
 
   // For Comparator view mode
-  const [chainAIndex, setChainAIndex] = useState(0); // Bitcoin
-  const [chainBIndex, setChainBIndex] = useState(4); // Ethereum
+  const [chainAIndex, setChainAIndex] = useState(() => defaultPairIndexes()[0]);
+  const [chainBIndex, setChainBIndex] = useState(() => defaultPairIndexes()[1]);
 
   // For Catalog search & filter
   const [query, setQuery] = useState("");
   const [filterAlgo, setFilterAlgo] = useState<string | null>(null);
 
-  const catalogFiltered = useMemo(() => {
-    return MATRIX_CHAINS.filter((c) => {
-      const matchesQuery = c.name.toLowerCase().includes(query.toLowerCase());
-      const matchesAlgo = filterAlgo ? c.algo === filterAlgo : true;
-      return matchesQuery && matchesAlgo;
-    });
-  }, [query, filterAlgo]);
+  const catalogFiltered = useMemo(() => filterCatalog(query, filterAlgo), [query, filterAlgo]);
 
   // Helper to compute compatibility analysis between two chains
   function getCompatibilityInfo(a: MatrixChainItem, b: MatrixChainItem) {
@@ -134,7 +95,7 @@ export default function Matrix() {
 
   const activePair =
     viewMode === "comparator"
-      ? [MATRIX_CHAINS[chainAIndex] || MATRIX_CHAINS[0], MATRIX_CHAINS[chainBIndex] || MATRIX_CHAINS[4]]
+      ? [MATRIX_CHAINS[chainAIndex] || defaultPair()[0], MATRIX_CHAINS[chainBIndex] || defaultPair()[1]]
       : selectedPair;
 
   const { isSameChain, isCompatible, algoA, algoB, title, summary, interoperabilityNote } =

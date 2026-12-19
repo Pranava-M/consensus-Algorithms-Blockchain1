@@ -59,8 +59,44 @@ components/
   sections/           One component per page section
   three/              The 3D object in the hero
 data/                 algorithms.ts and content.ts — all article content, typed
-lib/                  Shared helpers
+lib/                  Recommender scoring, matrix presets and shared helpers
+scripts/              CI test runner and its report (reruns, flaky-test detection, PR comment)
+tests/                Unit tests (Vitest); tests/smoke has the browser smoke test (Playwright)
 ```
+
+How the pieces fit together, and how CI decides pass or fail, is in [ARCHITECTURE.md](ARCHITECTURE.md).
+Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## Tests
+
+```bash
+npm test                 # 85 unit tests
+npm run test:coverage    # the same, with the coverage report and minimums
+npm run build && npm run test:smoke   # production build checked in Chromium, desktop and phone
+```
+
+- **Unit tests** cover every answer path through the recommender, the algorithm and chain data
+  (scores, content, and that the explorer and the matrix agree), the matrix presets, navigation links
+  and the CI runner itself. Coverage of `lib/`, `data/` and the runner is 100%; CI fails below 90% of lines.
+- **Smoke test** starts the production build and checks, at 1366 px and on a phone: no script or console
+  errors, all nine algorithms on the page, every menu link has its section, no sideways scrolling, the
+  recommender and the comparator in the real interface, and that `robots.txt`, the sitemap and the
+  share image are served.
+
+### How CI treats failures
+
+Inspired by FlakeGuard's approach to CI reliability, `scripts/ci-tests.mjs` runs the suite once,
+then reruns only the files with failures, up to twice, keeping every attempt:
+
+| What happened | Result |
+| --- | --- |
+| Passed first time | ✅ Passed |
+| Failed, then passed on a rerun | ⚠️ **Flaky**: doesn't block, but is listed so it gets fixed |
+| Failed on every attempt | ❌ Blocks the pull request |
+| Coverage below the minimum, or the run crashed | ❌ Blocks the pull request |
+
+The report goes to the job summary and to one comment on the pull request, which is updated in place
+on every run. Errors that differ only in numbers are grouped, so one cause shows up once.
 
 ---
 

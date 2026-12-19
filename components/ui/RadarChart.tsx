@@ -35,7 +35,7 @@ export default function RadarChart({
   const dataPolygon = dataPoints.map((p) => p.join(",")).join(" ");
 
   return (
-    <svg viewBox={`0 0 ${size} ${size + 26}`} width="100%" height="auto" className="max-w-[280px]">
+    <svg viewBox={`0 0 ${size} ${size + 26}`} width="100%" className="h-auto max-w-[280px]">
       {[0.25, 0.5, 0.75, 1].map((f) => {
         const gridPts = axes.map((ax) => pt(ax.angle, R * f).join(",")).join(" ");
         return (
