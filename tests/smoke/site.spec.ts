@@ -41,27 +41,36 @@ test("the page never scrolls sideways", async ({ page }) => {
   expect(sideways).toBe(0);
 });
 
-test("the recommender suggests a permissioned design for a known validator set", async ({ page }) => {
-  await openHome(page);
-  const recommender = page.locator("#recommender");
-  await recommender.scrollIntoViewIfNeeded();
-  await recommender.getByRole("button", { name: /No single point of control/ }).click();
-  await recommender.getByRole("button", { name: /A known, vetted set/ }).click();
-  await recommender.getByRole("button", { name: /Doesn't matter/ }).click();
-  const match = recommender.locator("h3").filter({ hasText: /\(/ }).first();
-  await expect(match).toBeVisible();
-  const permissionedNames = PERMISSIONED_DESIGNS.map((k) => ALGOS[k].name);
-  expect(permissionedNames).toContain((await match.innerText()).trim());
-});
+// The click-through checks run with reduced motion, which the site honours by turning off Lenis smooth
+// scrolling. With it on, Lenis can move the page between Playwright scrolling a button into view and
+// clicking it, which made the phone run click the Pricing card above the recommender on slower CI
+// machines. Real visitors aren't affected (they scroll by touch or wheel, which Lenis handles), and the
+// page-load check above still runs with full motion.
+test.describe("interactive tools", () => {
+  test.use({ reducedMotion: "reduce" });
 
-test("the pairwise comparator opens on Bitcoin vs Ethereum", async ({ page }) => {
-  await openHome(page);
-  const matrix = page.locator("#matrix");
-  await matrix.scrollIntoViewIfNeeded();
-  await matrix.getByRole("button", { name: /Pairwise Comparator/ }).click();
-  const selects = matrix.locator("select");
-  await expect(selects.nth(0).locator("option:checked")).toHaveText(/^Bitcoin \(BTC\)/);
-  await expect(selects.nth(1).locator("option:checked")).toHaveText(/^Ethereum \(ETH\)/);
+  test("the recommender suggests a permissioned design for a known validator set", async ({ page }) => {
+    await openHome(page);
+    const recommender = page.locator("#recommender");
+    await recommender.scrollIntoViewIfNeeded();
+    await recommender.getByRole("button", { name: /No single point of control/ }).click();
+    await recommender.getByRole("button", { name: /A known, vetted set/ }).click();
+    await recommender.getByRole("button", { name: /Doesn't matter/ }).click();
+    const match = recommender.locator("h3").filter({ hasText: /\(/ }).first();
+    await expect(match).toBeVisible();
+    const permissionedNames = PERMISSIONED_DESIGNS.map((k) => ALGOS[k].name);
+    expect(permissionedNames).toContain((await match.innerText()).trim());
+  });
+
+  test("the pairwise comparator opens on Bitcoin vs Ethereum", async ({ page }) => {
+    await openHome(page);
+    const matrix = page.locator("#matrix");
+    await matrix.scrollIntoViewIfNeeded();
+    await matrix.getByRole("button", { name: /Pairwise Comparator/ }).click();
+    const selects = matrix.locator("select");
+    await expect(selects.nth(0).locator("option:checked")).toHaveText(/^Bitcoin \(BTC\)/);
+    await expect(selects.nth(1).locator("option:checked")).toHaveText(/^Ethereum \(ETH\)/);
+  });
 });
 
 test("robots.txt, the sitemap and the share image are served", async ({ request }) => {
