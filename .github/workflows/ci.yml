@@ -39,7 +39,7 @@ jobs:
             coverage/
 
   build:
-    name: Type check and build
+    name: Type check, build and browser smoke test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,3 +54,20 @@ jobs:
         run: npm run build
       - name: Security audit (production dependencies)
         run: npm audit --omit=dev --audit-level=high
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      # Starts the production build and checks it in a real browser at desktop and phone width.
+      - name: Smoke test
+        run: npx playwright test
+        env:
+          CI: "true"
+      - name: Keep the smoke test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-report
+          path: |
+            playwright-report/
+            reports/smoke.xml
+            test-results/
+          if-no-files-found: ignore
