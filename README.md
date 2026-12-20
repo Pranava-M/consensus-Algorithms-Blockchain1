@@ -6,6 +6,7 @@ use each approach.
 
 **Live site:** [consensus-algorithms-blockchain.vercel.app](https://consensus-algorithms-blockchain.vercel.app/)
 
+
 ## What it covers
 
 - **Nine consensus algorithms** — Proof of Work, Proof of Stake, Delegated PoS, PBFT/BFT, Proof of Authority, Proof of History, Proof of Burn, Proof of Elapsed Time and Proof of Space & Time — each with how it works, strengths, weaknesses and the chains that use it.
