@@ -4,6 +4,7 @@ An interactive, animated guide to how blockchains agree on a single history. It 
 blockchain consensus into an explorable site: pick an algorithm, compare trade-offs, and see how real networks
 use each approach.
 
+
 **Live site:** [consensus-algorithms-blockchain.vercel.app](https://consensus-algorithms-blockchain.vercel.app/)
 
 ## What it covers
